@@ -4,7 +4,9 @@ Takes a support issue through eight stages, decides how much may happen without 
 
 Here is how it is.
 
-file:///C:/Users/lenovo/Desktop/GSaralCloud_DevOps_SRE_Demo.html
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/edfbdb59-bfc1-4d22-8524-32d2a7161531" />
+
+
 
 **Status: working demo core.** The workflow, policy, knowledge base, approvals, runbook history and dashboard are real code. The eShop applications are simulated. Do not connect it to a client system yet; see [docs/roadmap.md](docs/roadmap.md).
 
