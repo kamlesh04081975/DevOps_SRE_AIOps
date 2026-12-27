@@ -6,7 +6,7 @@ AI investigates and proposes. Policy decides. People stay in control.
 
 Overview of the GSaralCloud platform, its incident process and its DevOps, SRE and AIOps work
 
-Download the overview as a PDF
+Download the overview as a PDF >> gsaralcloud-aiops-overview.pdf
 
 How it works
 Detect: an alert or ticket opens an incident.
