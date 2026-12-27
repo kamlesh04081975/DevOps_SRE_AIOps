@@ -9,6 +9,7 @@ Overview of the GSaralCloud platform, its incident process and its DevOps, SRE a
 Download the overview as a PDF >> gsaralcloud-aiops-overview.pdf
 
 How it works
+
 Detect: an alert or ticket opens an incident.
 
 Investigate: AI agents gather evidence and suggest a likely cause and fix.
