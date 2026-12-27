@@ -1,5 +1,36 @@
 # GSaralCloud AI DevOps and SRE Demo
 
+GSaralCloud is developing a managed platform that helps teams detect, investigate and resolve production issues safely. It brings DevOps, SRE and AIOps into one governed workflow.
+
+AI investigates and proposes. Policy decides. People stay in control.
+
+Overview of the GSaralCloud platform, its incident process and its DevOps, SRE and AIOps work
+
+Download the overview as a PDF
+
+How it works
+Detect: an alert or ticket opens an incident.
+Investigate: AI agents gather evidence and suggest a likely cause and fix.
+Decide: a policy gate checks every action. If the risk is high or the cause is unclear, an engineer takes over.
+Restore: service comes back first, using approved actions only.
+Fix: the cause is fixed in code, then tested and reviewed before release.
+Learn: reviewed lessons are saved to help with the next case.
+Areas of work
+Area	What it covers
+DevOps	CI/CD, infrastructure as code, GitOps, security checks in the pipeline
+SRE	Service level objectives, observability, on-call, incident response, safe releases
+AIOps	AI-assisted root cause analysis, knowledge base, governed and auditable remediation
+Design principles
+Governed: AI does not act on its own authority. Every action passes a policy check.
+Reversible: changes are planned with a way to undo them.
+Accountable: actions are recorded, and engineers own the result.
+Flexible: designed for cloud, on-premises and hybrid environments.
+About this repository
+
+This is a public overview. Detailed architecture, configuration and implementation are proprietary to GSaralCloud and are not included.
+
+Website: gsaralcloud.co.in
+
 Takes a support issue through eight stages, decides how much may happen without a person, and shows every step on a dashboard.
 
 Here is how it is.
