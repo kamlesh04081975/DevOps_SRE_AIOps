@@ -10,17 +10,17 @@ Download the overview as a PDF >> gsaralcloud-aiops-overview.pdf
 
 How it works
 
-Detect: an alert or ticket opens an incident.
+1.Detect: an alert or ticket opens an incident.
 
-Investigate: AI agents gather evidence and suggest a likely cause and fix.
+2.Investigate: AI agents gather evidence and suggest a likely cause and fix.
 
-Decide: a policy gate checks every action. If the risk is high or the cause is unclear, an engineer takes over.
+3.Decide: a policy gate checks every action. If the risk is high or the cause is unclear, an engineer takes over.
 
-Restore: service comes back first, using approved actions only.
+4.Restore: service comes back first, using approved actions only.
 
-Fix: the cause is fixed in code, then tested and reviewed before release.
+5.Fix: the cause is fixed in code, then tested and reviewed before release.
 
-Learn: reviewed lessons are saved to help with the next case.
+6.Learn: reviewed lessons are saved to help with the next case.
 
 Areas of work
 
