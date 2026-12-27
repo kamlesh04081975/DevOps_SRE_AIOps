@@ -10,12 +10,19 @@ Download the overview as a PDF >> gsaralcloud-aiops-overview.pdf
 
 How it works
 Detect: an alert or ticket opens an incident.
+
 Investigate: AI agents gather evidence and suggest a likely cause and fix.
+
 Decide: a policy gate checks every action. If the risk is high or the cause is unclear, an engineer takes over.
+
 Restore: service comes back first, using approved actions only.
+
 Fix: the cause is fixed in code, then tested and reviewed before release.
+
 Learn: reviewed lessons are saved to help with the next case.
+
 Areas of work
+
 Area	What it covers
 DevOps	CI/CD, infrastructure as code, GitOps, security checks in the pipeline
 SRE	Service level objectives, observability, on-call, incident response, safe releases
