@@ -1,0 +1,29 @@
+# docker compose up --build -d --wait   then open http://localhost:8080
+name: gsaralcloud
+services:
+  opa:
+    image: openpolicyagent/opa:1.23.3-static
+    command: [run, --server, --addr=0.0.0.0:8181, /policies]
+    volumes: ["./policies:/policies:ro"]
+  portal:
+    build: .
+    depends_on: [opa]
+    ports: ["127.0.0.1:${GSC_PORT:-8080}:8080"]   # this computer only: the demo has no sign-in
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://localhost:8080/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      OPA_URL: http://opa:8181
+      GSC_STAGE_SECONDS: ${GSC_STAGE_SECONDS:-1}
+      GSC_WEBHOOK_TOKEN: ${GSC_WEBHOOK_TOKEN:-}
+      HOLMES_URL: ${HOLMES_URL:-}
+      HOLMES_API_KEY: ${HOLMES_API_KEY:-}
+      JIRA_URL: ${JIRA_URL:-}
+      JIRA_EMAIL: ${JIRA_EMAIL:-}
+      JIRA_API_TOKEN: ${JIRA_API_TOKEN:-}
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+    volumes: ["gsc-data:/data"]
+volumes:
+  gsc-data:

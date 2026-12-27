@@ -1,0 +1,8 @@
+id: raise-db-pool
+title: Raise the database connection pool to the tested size
+status: approved
+handles: {cause: db_pool_exhausted}
+action: {type: set_db_pool, params: {size: 200}}
+category: database
+reversible: true
+level: 2

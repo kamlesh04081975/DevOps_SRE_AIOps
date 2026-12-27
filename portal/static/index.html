@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GSaralCloud issue tracker</title>
+<meta name="claude:search" content="Operations dashboard that tracks support issues through an eight-stage AI DevOps workflow. Shows each issue's level from 1 to 5, the stage it reached, red flags, approvals, error budget and runbook history for three demo clients, with a step-by-step replay.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1626);--panel:light-dark(#f3f6fb,#17223a);--ink:light-dark(#14233f,#e8eefa);--soft:light-dark(#4a5872,#aebbd3);--line:light-dark(#cbd6e8,#33425f);--navy:#0b2e6b;--ok:light-dark(#1d6b59,#3a9d85);--okbg:light-dark(#dcf1ea,#143a32);--wait:light-dark(#9a4a00,#f0a04b);--waitbg:light-dark(#fdebd8,#46300f);--flag:light-dark(#b3261e,#ff8a80);--flagbg:light-dark(#fde3e1,#4d1d1b);--run:light-dark(#1a56b0,#86b2f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+h1,h2,h3,p{margin:0}h2{font-size:20px;line-height:1.3}h3{font-size:16px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:8px 14px}
+button{cursor:pointer;font-weight:600}button.main{background:var(--navy);border-color:var(--navy);color:#fff}:root[data-theme=dark] button.main{border-color:var(--line)}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--run);outline-offset:2px}
+.soft{color:var(--soft);font-size:14px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px}
+header h1{font-size:28px;line-height:1.15}header p{color:#d5e1f5;font-size:15px}
+header select,header button{background:#fff;color:#14233f;border-color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+<header><div class="wrap"><div><h1>GSaralCloud issue tracker</h1><p id="sub">Every issue, the stage it reached and who it is waiting for</p></div>
+<div class="tools"><label for="client" class="sr">Client</label><select id="client"></select><button id="kill" hidden></button></div></div></header>
+
+<style>
+#demo{background:var(--panel);border-bottom:1px solid var(--line)}
+#demo .wrap{padding-block:14px}
+#demo .row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+#say{flex:1 1 380px}#say b{display:block}
+#msg{color:var(--flag);font-weight:600}
+</style>
+<section id="demo" aria-label="Demo controls"><div class="wrap"><div class="row">
+<div id="say" aria-live="polite"></div>
+<div class="tools" id="replay" hidden><button id="first">Start again</button><button id="back">Back</button><button id="next" class="main">Next step</button></div>
+<div class="tools" id="live" hidden><label for="scenario" class="sr">Issue to raise</label><select id="scenario"></select><button id="raise" class="main">Raise this issue</button><button id="reset">Clear the demo</button></div>
+</div><p id="msg" role="alert"></p></div></section>
+
+<style>
+#kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding-block:22px 18px}
+#kpis div{padding:2px 18px;border-left:1px solid var(--line)}#kpis div:first-child{padding-left:0;border:0}
+#kpis b{display:block;font-size:34px;line-height:1.1}
+@media(max-width:760px){#kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 0}#kpis div:nth-child(odd){padding-left:0;border:0}}
+</style>
+<main class="wrap">
+<section id="kpis" aria-label="Key figures"></section>
+<style>
+.head{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;margin-bottom:8px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft)}.key span{display:flex;gap:6px;align-items:center}
+#board{width:100%;border-collapse:collapse;table-layout:fixed}
+#board th{font-size:13px;font-weight:600;color:var(--soft);text-align:center;padding:8px 2px;border-bottom:2px solid var(--line)}
+#board th:first-child,#board th:last-child{text-align:left}#board th.now{font-size:13px}
+#board td{padding:10px 2px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+#board .issue{width:27%;text-align:left;padding-right:12px}#board .now{width:25%;text-align:left;padding-left:14px;font-size:15px;line-height:1.4}#board .lv{width:64px}
+#board tr.sel td{background:var(--panel)}
+.open{all:unset;cursor:pointer;font-weight:600;line-height:1.35;display:block;min-height:24px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.open:focus-visible{outline:3px solid var(--run)}
+.badge{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);font-weight:700}
+.badge.none{border:1px dashed var(--soft);color:var(--soft)}
+.st{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;font-weight:700;font-size:17px;line-height:1;border:2px solid transparent}
+.key .st{width:22px;height:22px;font-size:12px;border-radius:5px}
+.done{background:var(--okbg);color:var(--ok)}.waiting{background:var(--waitbg);color:var(--wait);border-color:var(--wait)}
+.red_flag{background:var(--flagbg);color:var(--flag);border-color:var(--flag)}.failed{background:var(--flag);color:var(--bg)}
+.running{border-color:var(--run);color:var(--run)}.skipped{color:var(--soft)}.not_reached{border:1px dashed var(--line);color:transparent}
+.st svg{width:18px;height:18px}.key .st svg{width:13px;height:13px}
+.now b{display:block}.now .f{color:var(--flag)}.now .w{color:var(--wait)}.now .g{color:var(--ok)}
+.empty{padding:32px 0;color:var(--soft)}
+@media(max-width:900px){#board,#board tbody{display:block}#board thead{display:none}#board tr{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-bottom:1px solid var(--line);padding:12px 0;gap:4px}#board tr.det{display:block;padding:0}#board td{border:0;padding:2px 0}#board .issue{grid-column:1/8;width:auto;order:-2}#board .lv{grid-column:8;width:auto;order:-1}#board .now{grid-column:1/-1;width:auto;padding:4px 0 0}#board .stg::after{content:attr(data-n);display:block;font-size:13px;color:var(--soft);overflow-wrap:anywhere;line-height:1.2}#board .st{width:30px;height:30px}#board tr.sel{background:var(--panel)}}
+@media(max-width:560px){#board .stg::after{content:none}}
+</style>
+<section><div class="head"><h2>Where each issue is</h2><div class="key" id="key"></div></div>
+<table id="board"><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table><p class="empty" id="none" hidden>No issues yet. Raise one above to see it move through the stages.</p></section>
+
+<style>
+.det td{background:var(--panel);text-align:left!important;padding:18px 18px 22px!important}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.act label{font-size:14px;display:grid;gap:4px}.act .ask{flex:1 1 100%;font-weight:600}.act .note{flex:1 1 260px}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 36px}
+.tl{list-style:none;margin:8px 0 0;padding:0}.tl li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;padding:6px 0;align-items:start}.tl .st{width:28px;height:28px;font-size:14px}.tl .soft{font-size:14px}
+.facts h3{margin:14px 0 4px}.facts h3:first-child{margin-top:0}.facts p,.facts li{font-size:15px;overflow-wrap:anywhere}.facts ul{margin:0;padding-left:18px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.det td{padding:14px 12px!important}}
+</style>
+
+<style>
+.low{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px;padding-block:44px 24px}
+.low section>p{margin:4px 0 14px}
+.bar{margin:12px 0}.bar .t{display:flex;justify-content:space-between;gap:12px;font-size:15px}.bar .track{height:12px;border-radius:6px;background:var(--panel);border:1px solid var(--line);margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}.bar i.hot{background:var(--wait)}.bar i.over{background:var(--flag)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.jr{padding:12px 0;border-bottom:1px solid var(--line)}
+.lvls{margin:0;display:grid;gap:10px}.lvls div{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center}.lvls dt{grid-row:span 1}.lvls dd{margin:0;font-size:15px}
+.rb{width:100%;border-collapse:collapse;font-size:15px}.rb th,.rb td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}.rb th{font-size:13px;color:var(--soft)}.rb .n{text-align:right}
+footer{border-top:1px solid var(--line);margin-top:20px;padding-block:18px 40px}
+@media(max-width:820px){.low{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="low">
+<section><h2>Error budget used in 30 days</h2><p class="soft">The SLO sets the budget. Faster fixes use less of it.</p><div id="budget"></div></section>
+<section><h2>Issues that came back</h2><p class="soft">The level each time. A lower number means less human work.</p><div id="journey"></div></section>
+<section><h2>What the levels mean</h2><p class="soft">Set by how proven and how risky the fix is.</p><dl class="lvls" id="levels"></dl></section>
+<section><h2>Runbook track record</h2><p class="soft">Five clean approved runs can earn level 1. One failed fix sends a runbook back to level 2.</p><table class="rb"><thead><tr><th>Runbook</th><th class="n">Level</th><th class="n">Clean runs</th><th class="n">Failed</th></tr></thead><tbody id="books"></tbody></table></section>
+</div>
+</main>
+<footer><div class="wrap soft" id="foot"></div></footer>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const needs = i => i.waiting_for.map(role).join(i.level > 3 && i.state === 'red_flag' ? ' and ' : ' or ');
+const role = r => esc(r.replace('on_call', 'on-call').replace(/_/g, ' '));
+const FLAG = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 16V2h9l-2 4 2 4H5.5V16z" fill="currentColor"/></svg>';
+const ICON = {done: '✓', waiting: '…', red_flag: FLAG, failed: '×', running: '•', skipped: '–', not_reached: ''};
+const NAME = {done: 'Done', running: 'Working', waiting: 'Waiting for a person', red_flag: 'Red flag', failed: 'Failed', skipped: 'Not needed', not_reached: 'Not reached'};
+const MEAN = {1: 'Runs all eight stages alone', 2: 'Runs to stage 4, then needs one approval', 3: 'Unknown cause: red flag with a draft patch', 4: 'Business, data or design change: red flag and change ticket', 5: 'Shared by several clients: immediate red flag, releases paused'};
+const OUT = {auto_fixed: 'Fixed with no human', approved_fixed: 'Fixed after approval', engineer_fixed: 'Fixed with an engineer', planned_change: 'Planned change delivered', false_alarm: 'False alarm, no action taken', duplicate: 'Duplicate, closed', rejected: 'Not agreed, nothing changed'};
+const REC = window.RECORDING;
+let data = null, client = '', open = null, who = '', step = 0, timer = null, drawn = '';
+const saved = {get: k => {try {return localStorage.getItem(k)} catch {return null}}, set: (k, v) => {try {localStorage.setItem(k, v)} catch {}}};
+who = saved.get('gsc-who') || '';
+
+const st = (s, label) => `<span class="st ${s}" role="img" aria-label="${esc(label)}" title="${esc(label)}">${ICON[s]}</span>`;
+const mins = (a, b) => {const m = Math.max(0, Math.round((b - a) / 60)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + m % 60 + ' min'};
+
+function now(i) {
+  const at = `stage ${i.stage + 1} of 8`;
+  if (i.state === 'closed') return `<b class="g">${OUT[i.outcome]}</b><span class="soft">${mins(i.created, i.closed)}, ${i.human_steps} human step${i.human_steps === 1 ? '' : 's'}</span>`;
+  if (i.state === 'running') return `<b>Working</b><span class="soft">${at}</span>`;
+  const f = i.state === 'red_flag';
+  return `<b class="${f ? 'f' : 'w'}">${f ? 'Red flag' : i.state === 'scheduled' ? 'Scheduled' : 'On hold'} at ${at}</b><span class="soft">${esc(i.ask)}. Needs ${needs(i)}</span>`;
+}
+
+function actions(i) {
+  if (!i.ask) return '';
+  const ask = `<p class="ask">${esc(i.ask)}</p>`;
+  if (REC) return `<div class="act">${ask}<span class="soft">Needs ${needs(i)}. In the running framework, the approval buttons appear here.</span></div>`;
+  const failed = i.stages[i.stage].status === 'failed';
+  const can = !failed && i.state !== 'scheduled' && (i.stage === 7 || (i.stage === 4 && (i.level !== 3 || i.patch) && (i.runbook || i.patch || i.level > 3)));
+  const hand = i.state === 'scheduled' || (i.state === 'red_flag' && i.level < 4);
+  return `<div class="act">${ask}<label>Your name<input id="who" value="${esc(who)}" maxlength="60" autocomplete="name"></label>
+  <label>Your role<select id="role">${i.waiting_for.map(r => `<option value="${esc(r)}">${role(r)}</option>`).join('')}</select></label>
+  <label class="note">Note<input id="note" maxlength="400" placeholder="Needed for a fix by hand"></label>
+  ${can ? '<button class="main" data-do="approve">Approve</button><button data-do="reject">Reject</button>' : ''}${hand ? '<button data-do="fixed-by-hand">Fixed by hand</button>' : ''}</div>`;
+}
+
+function detail(i) {
+  const list = a => '<ul>' + a.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+  const f = [];
+  if (i.reasons.length) f.push(`<h3>Why level ${i.level}</h3>` + list(i.reasons));
+  if (i.evidence.length) f.push('<h3>Evidence</h3>' + list(i.evidence));
+  if (i.quarantined) f.push(`<h3>Blocked text</h3><p>${i.quarantined} log line tried to give the AI instructions. It was ignored.</p>`);
+  if (i.match) f.push(`<h3>Seen before</h3><p>${esc(i.match.id)}: ${esc(i.match.fix)}. Proof: ${esc(i.match.proof)}.</p>`);
+  if (i.runbook) f.push(`<h3>Runbook</h3><p>${esc(i.runbook.title)}</p>`);
+  if (i.patch) f.push(`<h3>Draft patch (sample)</h3><p>${esc(i.patch.title)}. ${esc(i.patch.summary)}</p>`);
+  if (i.change_ticket) f.push(`<h3>Change ticket</h3><p>${esc(i.change_ticket)}</p>`);
+  if (i.affected.length > 1) f.push('<h3>Clients affected</h3>' + list(i.affected.map(c => data.clients.find(x => x.id === c)?.name || c)));
+  if (i.lesson) f.push(`<h3>Lesson</h3><p>Cause: ${esc(i.lesson.cause)} Fix: ${esc(i.lesson.fix)}.${i.lesson.runbook ? ' New runbook: ' + esc(i.lesson.runbook) + '.' : ''}</p>`);
+  return actions(i) + `<div class="cols"><div><h3>Stages</h3><ol class="tl">${i.stages.map((s, n) => `<li>${st(s.status, NAME[s.status])}<div><b>${n + 1}. ${s.name}</b><div class="soft">${esc(s.summary) || NAME[s.status]}</div></div><span class="soft">${s.started && s.ended && s.ended > s.started ? mins(s.started, s.ended) : ''}</span></li>`).join('')}</ol></div>
+  <div class="facts">${f.join('') || '<p class="soft">Closed at triage. No further details were needed.</p>'}<details><summary>History</summary>${list(i.log.map(l => l.who + ': ' + l.text))}</details></div></div>`;
+}
+
+function draw(force) {
+  const list = data.incidents.filter(i => !client || i.affected.includes(client)), s = data.summary[client || 'all'];
+  $('kpis').innerHTML = [[s.fixed_no_human + ' of ' + s.fixed, 'fixed with no human'], [s.waiting, 'on hold for a person'], [s.red_flags, 'red flags'], [s.human_steps, 'human steps so far'], [s.failed_fixes, 'failed fixes, stopped safely']].map(k => `<div><b>${k[0]}</b><span class="soft">${k[1]}</span></div>`).join('');
+  $('budget').innerHTML = s.budgets.map(b => `<div class="bar"><div class="t"><span>${esc(b.name)}, SLO ${b.slo}%</span><b>${b.used_pct}%${b.used_pct >= 100 ? ', used up' : ''}</b></div><div class="track"><i class="${b.used_pct >= 100 ? 'over' : b.used_pct >= 50 ? 'hot' : ''}" style="width:${Math.min(100, b.used_pct)}%"></i></div></div>`).join('');
+  const label = {bad_release: 'Bad release', db_pool_exhausted: 'Database connections', code_defect: 'Code fault', business_change: 'Business change', shared_vulnerability: 'Shared flaw'};
+  $('journey').innerHTML = s.journeys.map(j => `<div class="jr">${esc(data.clients.find(c => c.id === j.client).name)}: ${label[j.cause]}${j.feature ? ' in ' + esc(j.feature) : ''}<div class="steps">${j.levels.map(l => `<span class="badge">${l}</span>`).join('<span aria-hidden="true">→</span>')}</div></div>`).join('') || '<p class="soft">Nothing has come back yet.</p>';
+  $('books').innerHTML = data.runbooks.filter(b => (!client || b.client === client) && (b.runs || client)).map(b => `<tr><td>${esc(b.title)}<div class="soft">${esc(data.clients.find(c => c.id === b.client).name)}</div>${b.promotable && !REC ? `<button data-promote="${esc(b.id)}" data-client="${esc(b.client)}">Allow level 1</button>` : ''}</td><td class="n">${b.level}</td><td class="n">${b.streak}</td><td class="n">${b.failures}</td></tr>`).join('') || '<tr><td colspan="4" class="soft">No runbook has run yet.</td></tr>';
+  $('none').hidden = !!list.length;
+  const kill = $('kill'); kill.hidden = !!REC; kill.textContent = data.kill_switch ? 'Kill switch is on. Turn off' : 'Kill switch'; kill.setAttribute('aria-pressed', data.kill_switch);
+  const key = JSON.stringify([list, client, open]);
+  if (!force && key === drawn) return;
+  const keep = {}, focus = document.activeElement?.id;
+  for (const id of ['note', 'role']) if ($(id)) keep[id] = $(id).value;
+  drawn = key;
+  $('rows').innerHTML = list.map(i => `<tr class="${open === i.id ? 'sel' : ''}"><td class="issue"><button class="open" data-open="${i.id}" aria-expanded="${open === i.id}">${esc(i.title)}</button><span class="soft">${esc(i.client_name)}, ${esc(i.ticket)}${i.priority ? ', ' + i.priority : ''}</span></td><td class="lv">${i.level ? `<span class="badge" title="Level ${i.level}: ${data.levels[i.level]}">${i.level}</span>` : '<span class="badge none" title="No level needed">–</span>'}</td>${i.stages.map(s => `<td class="stg" data-n="${s.name}">${st(s.status, s.name + ': ' + NAME[s.status] + (s.summary ? '. ' + s.summary : ''))}</td>`).join('')}<td class="now">${now(i)}</td></tr>${open === i.id ? `<tr class="det"><td colspan="11">${detail(i)}</td></tr>` : ''}`).join('');
+  for (const id in keep) if ($(id)) {$(id).value = keep[id]; if (id === 'role' && !$(id).value) $(id).selectedIndex = 0}
+  if (focus && $(focus)) $(focus).focus();
+}
+
+function frame() {
+  $('cols').innerHTML = '<th class="issue">Issue</th><th class="lv">Level</th>' + data.stages.map(s => `<th>${s}</th>`).join('') + '<th class="now">Now</th>';
+  $('client').innerHTML = '<option value="">All clients</option>' + data.clients.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  $('key').innerHTML = ['done', 'waiting', 'red_flag', 'failed', 'skipped', 'not_reached'].map(k => `<span><i class="st ${k}" style="font-style:normal">${ICON[k]}</i>${NAME[k]}</span>`).join('');
+  $('levels').innerHTML = Object.entries(data.levels).map(([n, t]) => `<div><dt><span class="badge">${n}</span></dt><dd><b>${esc(t)}.</b> ${MEAN[n]}</dd></div>`).join('');
+  $('foot').textContent = (REC ? 'Recorded from a real run of the framework against simulated eShop applications, with sample clients and shortened waiting times. ' : 'Demo clock: 1 second counts as 1 minute. ') + 'Simulated in this demo: ' + data.simulated.join(', ') + '.';
+}
+
+$('client').onchange = e => {client = e.target.value; draw(true)};
+document.addEventListener('input', e => {if (e.target.id === 'who') {who = e.target.value; saved.set('gsc-who', who)}});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.open) {open = open === b.dataset.open ? null : b.dataset.open; draw(true); document.querySelector(`[data-open="${b.dataset.open}"]`)?.focus()}
+  if (b.dataset.do) post(`/api/incidents/${open}/${b.dataset.do}`, {who, role: $('role').value, note: $('note').value});
+  if (b.dataset.promote) {if (!who) return say('Open an issue and enter your name first.'); post('/api/runbooks/promote', {client: b.dataset.client, runbook: b.dataset.promote, who})}
+});
+const say = t => {$('msg').textContent = t || ''};
+
+async function post(url, body) {
+  say();
+  try {
+    const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+    const j = await r.json();
+    if (!r.ok) say(Array.isArray(j.detail) ? 'Please enter your name.' : j.detail || 'That did not work.');
+    await load();
+    return r.ok ? j : null;
+  } catch {say('The portal did not answer. Is it still running?')}
+}
+async function load() {
+  try {
+    const r = await fetch('/api/state'); if (!r.ok) throw 0;
+    const first = !data; data = await r.json();
+    if (first) {frame(); $('scenario').innerHTML = data.scenarios.map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join('')}
+    draw();
+  } catch {say('The portal did not answer. Is it still running?')}
+}
+
+function show(n, play) {
+  clearTimeout(timer); step = n;
+  const inc = {}; let sum = REC.empty, books = REC.books0;
+  const put = f => {if (f.inc) inc[f.inc.id] = {...inc[f.inc.id], ...f.inc}; if (f.summary) sum = f.summary};
+  const paint = () => {data = {...REC.base, incidents: Object.values(inc).sort((a, b) => a.id < b.id ? 1 : -1), summary: sum, runbooks: books}; draw(true)};
+  for (let i = 0; i < n - (play ? 1 : 0); i++) {REC.steps[i].frames.forEach(put); books = REC.steps[i].books}
+  const s = REC.steps[n - 1];
+  $('say').innerHTML = `<b>${n} of ${REC.steps.length}: ${esc(s.title)}</b><span class="soft">${esc(s.note)}</span>`;
+  $('back').disabled = n === 1; $('next').disabled = n === REC.steps.length;
+  open = null;
+  if (!play || matchMedia('(prefers-reduced-motion: reduce)').matches) {if (play) {s.frames.forEach(put)} books = s.books; return paint()}
+  let k = 0;
+  const tick = () => {put(s.frames[k++]); if (k === s.frames.length) books = s.books; paint(); if (k < s.frames.length) timer = setTimeout(tick, 380)};
+  tick();
+}
+
+if (REC) {
+  data = {...REC.base, incidents: [], summary: REC.empty, runbooks: []}; frame(); $('replay').hidden = false;
+  $('first').onclick = () => show(1, true); $('back').onclick = () => show(step - 1); $('next').onclick = () => show(step + 1, true);
+  show(REC.steps.length);
+} else {
+  $('live').hidden = false; $('say').innerHTML = '<b>Raise an issue</b><span class="soft">Pick one, then watch it move. Open an issue to approve, reject or record a fix.</span>';
+  $('raise').onclick = async () => {const i = await post('/api/demo/run/' + $('scenario').value); if (i) {open = i.id; draw(true)}};
+  $('reset').onclick = () => {open = null; post('/api/demo/reset')};
+  $('kill').onclick = () => post('/api/kill-switch', {on: !data.kill_switch});
+  load(); setInterval(load, 1000);
+}
+}
+</script>
+</body>
+</html>

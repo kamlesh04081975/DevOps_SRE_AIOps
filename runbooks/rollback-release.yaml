@@ -1,0 +1,8 @@
+id: rollback-release
+title: Roll back to the previous release
+status: approved
+handles: {cause: bad_release}
+action: {type: rollback_release}
+category: release
+reversible: true
+level: 1

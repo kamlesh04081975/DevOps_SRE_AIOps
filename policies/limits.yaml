@@ -1,0 +1,9 @@
+# Shared by the built-in policy check and by OPA (level.rego).
+limits:
+  # A runbook in one of these categories always needs a person.
+  never_auto_categories: [database, access, network, security, deletion]
+  # These are planned changes: they need a change ticket and stakeholders.
+  planned_change_types: [business, data, security_design, architecture]
+  min_confidence: 0.8
+  promotion_runs: 5        # clean approved runs before level 2 -> 1 is offered
+  recurrence_limit: 3      # auto-fixes in 30 days before a problem ticket opens

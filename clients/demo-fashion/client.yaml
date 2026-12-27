@@ -1,0 +1,19 @@
+id: demo-fashion
+name: Demo Fashion
+jira_project: FAS
+app: eShop
+auto_fix: true
+slo: {availability: 99.5, max_error_rate: 0.01, max_latency_ms: 800}
+services:
+  catalog-api: {tier: 1}
+  ordering-api: {tier: 1}
+  basket-api: {tier: 1}
+  webapp: {tier: 1}
+  webhooks-api: {tier: 2}
+components: {shared-messaging-lib: 2.4.0, shared-identity: 5.1.0}
+allowed_actions: [rollback_release, set_db_pool, disable_feature]
+approvers:
+  2: {any_of: [service_owner, on_call_engineer]}
+  3: {any_of: [lead_engineer]}
+  4: {all_of: [business_owner, architect]}
+  5: {all_of: [change_manager, architect, security_lead]}

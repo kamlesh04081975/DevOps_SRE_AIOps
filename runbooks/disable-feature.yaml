@@ -1,0 +1,9 @@
+# A template: approving a lesson creates a client copy for one named feature.
+id: disable-feature
+title: Switch off a faulty feature
+status: template
+handles: {cause: code_defect}
+action: {type: disable_feature}
+category: feature_flag
+reversible: true
+level: 2

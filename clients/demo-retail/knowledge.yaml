@@ -1,0 +1,15 @@
+# Approved past incidents (sample data). Only this client's workflow can read them.
+- id: retail-kb-001
+  symptom: Error rate jumped on an API minutes after a new release was deployed
+  cause: The new release was faulty
+  cause_code: bad_release
+  fix: Rolled back to the previous release
+  proof: Error rate returned to normal within the SLO
+  runbook: rollback-release
+- id: retail-kb-002
+  symptom: API timeouts, database connection pool full, requests waiting for a connection
+  cause: Database connection pool too small for current load
+  cause_code: db_pool_exhausted
+  fix: Raised the connection pool to the tested size of 200
+  proof: Pool use fell below 80 percent and timeouts stopped
+  runbook: raise-db-pool
