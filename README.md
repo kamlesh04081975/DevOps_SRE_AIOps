@@ -4,7 +4,8 @@ Takes a support issue through eight stages, decides how much may happen without 
 
 Here is how it is.
 
-<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/edfbdb59-bfc1-4d22-8524-32d2a7161531" />
+<img width="1364" height="1740" alt="DevOps-Demo" src="https://github.com/user-attachments/assets/2a3eff9b-2133-4a37-b17c-70ee581cb312" />
+
 
 
 
