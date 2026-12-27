@@ -2,6 +2,10 @@
 
 Takes a support issue through eight stages, decides how much may happen without a person, and shows every step on a dashboard.
 
+Here is how it is.
+
+file:///C:/Users/lenovo/Desktop/GSaralCloud_DevOps_SRE_Demo.html
+
 **Status: working demo core.** The workflow, policy, knowledge base, approvals, runbook history and dashboard are real code. The eShop applications are simulated. Do not connect it to a client system yet; see [docs/roadmap.md](docs/roadmap.md).
 
 ## Run it
